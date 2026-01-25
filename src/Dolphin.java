@@ -1,6 +1,10 @@
+<<<<<<< HEAD
 import java.io.Serializable;
 
 public class Dolphin extends Animal implements Swim, Serializable {
+=======
+public class Dolphin extends Animal implements Swim {
+>>>>>>> 7e0d1b666eed24092fd2f51972afa024f47f7646
 
     private String colorOfDolphin;
     private int swimmingSpeed;
@@ -26,6 +30,7 @@ public class Dolphin extends Animal implements Swim, Serializable {
     }
 
     @Override
+<<<<<<< HEAD
     public String toString() {
         return "Dolphin{" +
                 "colorOfDolphin='" + colorOfDolphin + '\'' +
@@ -34,6 +39,8 @@ public class Dolphin extends Animal implements Swim, Serializable {
     }
 
     @Override
+=======
+>>>>>>> 7e0d1b666eed24092fd2f51972afa024f47f7646
     public void swimming() {
         System.out.println("Dolphin: I am swimming at the speed " + swimmingSpeed + " nautical miles per hour");
     }
@@ -47,4 +54,8 @@ public class Dolphin extends Animal implements Swim, Serializable {
     public void eatingCompleted() {
         //System.out.println(" I have eaten fish");
     }
+<<<<<<< HEAD
+=======
+
+>>>>>>> 7e0d1b666eed24092fd2f51972afa024f47f7646
 }

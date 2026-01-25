@@ -1,4 +1,3 @@
-import java.io.*;
 import java.util.Scanner;
 
 public class Main {
@@ -8,11 +7,8 @@ public class Main {
         Scanner keyboard = new Scanner(System.in);
 
         // for loop continuation - 1 represents true
-        int continueOuterLoop;
-        int continueInnerLoop;
 
         // for menu choice
-        int menuChoice;
 
         Tiger tigerObject = new Tiger();
         Dolphin dolphinObject = new Dolphin();
@@ -169,16 +165,6 @@ public class Main {
                     } while (continueInnerLoop == 1);
                     break;
 
-                case 4:
-                    System.out.println("Write the objects to file.");
-                    writeObjectsToFile(tigerObject, penguinObject, dolphinObject);
-                    break;
-
-                case 5:
-                    System.out.println("File read successfully.");
-                    readObjectsFromFile();
-                    break;
-
                 default:
                     System.out.println("Sorry no such animal available.");
             }
@@ -195,9 +181,6 @@ public class Main {
         System.out.println("1. Tiger");
         System.out.println("2. Dolphin");
         System.out.println("3. Penguin");
-        System.out.println("4. Save animals to file");
-        System.out.println("5. Display saved animals from file");
-        System.out.println("Enter choice of animal (1-5):");
         choiceGivenByUser = keyboard.nextInt();
         return choiceGivenByUser;
     }
@@ -213,54 +196,7 @@ public class Main {
         System.out.println("Enter choice (1-4):");
         choiceGivenByUser = keyboard.nextInt();
         return choiceGivenByUser;
-    }
 
-    public static void writeObjectsToFile (Tiger tiger, Penguin penguin, Dolphin dolphin) {
-
-        try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("tiger.txt"))){
-            oos.writeObject(tiger);
-            System.out.println("Tiger State Saved Successfully.");
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-
-        try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("penguin.txt"))){
-            oos.writeObject(penguin);
-            System.out.println("Penguin State Saved Successfully.");
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-
-        try(ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("dolphin.txt"))){
-            oos.writeObject(dolphin);
-            System.out.println("Dolphin State Saved Successfully.");
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public static void readObjectsFromFile () {
-
-        try(ObjectInputStream ois = new ObjectInputStream(new FileInputStream("tiger.txt"))){
-            Tiger tiger = (Tiger) ois.readObject();
-            System.out.println("Tiger data retrieved from file: " + tiger.toString());
-        } catch (IOException  | ClassNotFoundException e) {
-            e.printStackTrace();
-        }
-
-        try(ObjectInputStream ois = new ObjectInputStream(new FileInputStream("penguin.txt"))) {
-            Penguin penguin = (Penguin) ois.readObject();
-            System.out.println("Penguin data retrieved from file: " + penguin.toString());
-        } catch (IOException | ClassNotFoundException e) {
-            e.printStackTrace();
-        }
-
-        try(ObjectInputStream ois = new ObjectInputStream(new FileInputStream("dolphin.txt"))) {
-            Dolphin dolphin = (Dolphin) ois.readObject();
-            System.out.println("Dolphin data retrieved from file: " + dolphin.toString());
-        } catch (IOException | ClassNotFoundException e) {
-            e.printStackTrace();
-        }
     }
 }
 

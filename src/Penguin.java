@@ -1,6 +1,10 @@
+<<<<<<< HEAD
 import java.io.Serializable;
 
 public class Penguin extends Animal implements Walk, Swim, Eat, Serializable {
+=======
+public class Penguin extends Animal implements Walk, Swim, Eat {
+>>>>>>> 7e0d1b666eed24092fd2f51972afa024f47f7646
     private boolean isSwimming;
     private double walkSpeed;
     private double swimSpeed;
@@ -47,6 +51,7 @@ public class Penguin extends Animal implements Walk, Swim, Eat, Serializable {
     }
 
     @Override
+<<<<<<< HEAD
     public String toString() {
         return "Penguin{" +
                 "isSwimming=" + isSwimming +
@@ -56,6 +61,8 @@ public class Penguin extends Animal implements Walk, Swim, Eat, Serializable {
     }
 
     @Override
+=======
+>>>>>>> 7e0d1b666eed24092fd2f51972afa024f47f7646
     public void walking() {
         if(!isSwimming){
             System.out.println(getNameOfAnimal() + " is walking at speed " + walkSpeed + "km/h.");
