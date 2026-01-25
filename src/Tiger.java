@@ -1,10 +1,6 @@
-<<<<<<< HEAD
 import java.io.Serializable;
 
 public class Tiger extends Animal implements Eat, Walk, Serializable {
-=======
-public class Tiger extends Animal implements Eat, Walk {
->>>>>>> 7e0d1b666eed24092fd2f51972afa024f47f7646
 
     private int numberOfStripes;
     private int speed;
@@ -38,40 +34,23 @@ public class Tiger extends Animal implements Eat, Walk {
         return soundLevelOfRoar;
     }
 
-<<<<<<< HEAD
     @Override
     public String toString() {
         return "Tiger{" +
                 "numberOfStripes=" + numberOfStripes +
                 ", speed=" + speed +
-                ", soundLevelOfRoar=" + soundLevelOfRoar +
+                ", soundLevel=" + soundLevelOfRoar +
                 '}';
     }
 
-=======
->>>>>>> 7e0d1b666eed24092fd2f51972afa024f47f7646
-    // Walk interface method
-    @Override
-    public void walking() {
-        System.out.println("Tiger: I am moving at the speed of " + speed + " mph");
-    }
-
-<<<<<<< HEAD
-    // Eat interface method
-    @Override
-    public void eatingCompleted() { System.out.println("Tiger: I have eaten meat");
-=======
-    @Override
-    public void eatingFood() {
-        System.out.println("Tiger: I have eaten meat");
-    }
-
-    // Eat interface method
     @Override
     public void eatingCompleted() {
-        //System.out.println("Tiger: I have eaten meat");
->>>>>>> 7e0d1b666eed24092fd2f51972afa024f47f7646
+        System.out.println("Tiger: I have eaten meat.");
     }
 
+    @Override
+    public void walking() {
+        System.out.println("Tiger: I am moving at the speed " + speed);
+    }
 
 }
