@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zoo Management System</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── Theme CSS variables (swapped by JS) ── */
+    :root {
+      --bg:          #1e1208;
+      --bg2:         #2a1a08;
+      --card:        #2e1c0a;
+      --border:      #5a3a18;
+      --accent:      #c8720a;
+      --accent2:     #f0c870;
+      --text:        #f0d890;
+      --muted:       #8a6a3a;
+      --tab-off:     #2a1a08;
+      --tab-off-txt: #8a6a3a;
+      --input-bg:    #1e1208;
+      --action-bg:   #5a3a18;
+      --action-txt:  #f0c870;
+      --log-bg:      #140e04;
+      --save-bg:     #c8720a;
+      --reset-bg:    #5a2a10;
+      --reset-txt:   #e8a84a;
+      --info-bg:     #3a2808;
+      --info-txt:    #e8c870;
+      --row-alt:     #341e08;
+    }
+    .theme-dolphin {
+      --bg:          #061828;
+      --bg2:         #0a2240;
+      --card:        #0a2240;
+      --border:      #1a4a7a;
+      --accent:      #1a7abf;
+      --accent2:     #7ec8f0;
+      --text:        #a0d8f8;
+      --muted:       #4a8abf;
+      --tab-off:     #0a2240;
+      --tab-off-txt: #4a8abf;
+      --input-bg:    #061828;
+      --action-bg:   #0e3a6a;
+      --action-txt:  #7ec8f0;
+      --log-bg:      #030e1a;
+      --save-bg:     #1a7abf;
+      --reset-bg:    #0a2a4a;
+      --reset-txt:   #7ec8f0;
+      --info-bg:     #0a1e38;
+      --info-txt:    #7ec8f0;
+      --row-alt:     #0e2840;
+    }
+    .theme-penguin {
+      --bg:          #0e1a2e;
+      --bg2:         #162438;
+      --card:        #162438;
+      --border:      #2a5a7a;
+      --accent:      #2a7a9a;
+      --accent2:     #c8e8f8;
+      --text:        #c8e8f8;
+      --muted:       #6a9abf;
+      --tab-off:     #162438;
+      --tab-off-txt: #6a9abf;
+      --input-bg:    #0e1a2e;
+      --action-bg:   #1e3a50;
+      --action-txt:  #c8e8f8;
+      --log-bg:      #080e1a;
+      --save-bg:     #2a7a9a;
+      --reset-bg:    #1a2e40;
+      --reset-txt:   #c8e8f8;
+      --info-bg:     #102030;
+      --info-txt:    #c8e8f8;
+      --row-alt:     #1a2e40;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      transition: background 0.5s;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--bg2);
+      border-bottom: 2px solid var(--border);
+      text-align: center;
+      padding: 22px 20px 16px;
+      transition: background 0.5s, border-color 0.5s;
+    }
+    header .zoo-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      transition: color 0.5s;
+    }
+    header h1 {
+      font-family: Georgia, serif;
+      font-size: 2rem;
+      color: var(--accent2);
+      margin-bottom: 2px;
+      transition: color 0.5s;
+    }
+    header .tagline {
+      font-size: 0.82rem;
+      color: var(--muted);
+      transition: color 0.5s;
+    }
+
+    /* ── Animal tabs ── */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      border-bottom: 2px solid var(--border);
+      transition: border-color 0.5s;
+    }
+    .tab-btn {
+      padding: 13px 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--tab-off);
+      color: var(--tab-off-txt);
+      transition: background 0.4s, color 0.4s;
+    }
+    .tab-btn .emoji { font-size: 1.3rem; }
+    .tab-btn.active { background: var(--accent); color: #fff; }
+    .tab-btn:not(.active):hover { filter: brightness(1.2); }
+
+    /* ── Main layout ── */
+    main {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 20px 18px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ── Animal identity banner ── */
+    .animal-banner {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: background 0.5s, border-color 0.5s;
+    }
+    .animal-icon { font-size: 3rem; line-height: 1; }
+    .animal-info h2 {
+      font-size: 1.2rem;
+      color: var(--accent2);
+      font-weight: 600;
+      transition: color 0.5s;
+    }
+    .animal-info .sci-name {
+      font-size: 0.75rem;
+      font-style: italic;
+      color: var(--muted);
+      margin-bottom: 5px;
+      transition: color 0.5s;
+    }
+    .animal-info .status-badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 20px;
+      background: var(--action-bg);
+      color: var(--accent2);
+      border: 1px solid var(--border);
+      transition: background 0.5s, color 0.5s, border-color 0.5s;
+    }
+    .animal-summary {
+      margin-left: auto;
+      text-align: right;
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.7;
+      transition: color 0.5s;
+      min-width: 120px;
+    }
+
+    /* ── Stat cards ── */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      transition: background 0.5s, border-color 0.5s;
+    }
+    .stat-card .stat-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 5px;
+      transition: color 0.5s;
+    }
+    .stat-card .stat-value {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--accent2);
+      transition: color 0.5s;
+    }
+
+    /* ── Form card ── */
+    .form-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      transition: background 0.5s, border-color 0.5s;
+    }
+    .form-card h3 {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+      transition: color 0.5s;
+    }
+    .fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 16px;
+      margin-bottom: 14px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      transition: color 0.5s;
+    }
+    .field input[type="text"],
+    .field input[type="number"] {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 11px;
+      font-size: 0.88rem;
+      outline: none;
+      width: 100%;
+      transition: background 0.5s, border-color 0.5s, color 0.5s;
+    }
+    .field input:focus { border-color: var(--accent2); }
+    .field.checkbox-field {
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+      padding-top: 20px;
+    }
+    .field.checkbox-field label { font-size: 0.8rem; }
+    .field.checkbox-field input { width: 16px; height: 16px; accent-color: var(--accent); }
+
+    /* ── Buttons ── */
+    .btn-row { display: grid; gap: 8px; margin-bottom: 8px; }
+    .btn-row.three { grid-template-columns: 1fr 1fr 1fr; }
+    .btn-row.two   { grid-template-columns: 1fr 1fr; }
+    .btn {
+      padding: 9px 12px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: background 0.4s, color 0.4s, filter 0.2s;
+    }
+    .btn:hover { filter: brightness(1.15); }
+    .btn-action { background: var(--action-bg); color: var(--action-txt); }
+    .btn-info   { background: var(--info-bg);   color: var(--info-txt); }
+    .btn-save   { background: var(--save-bg);   color: #fff; }
+    .btn-reset  { background: var(--reset-bg);  color: var(--reset-txt); }
+
+    /* ── Section label ── */
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+      transition: color 0.5s;
+    }
+
+    /* ── Comparison table ── */
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      transition: border-color 0.5s;
+    }
+    .compare-table th {
+      background: var(--action-bg);
+      color: var(--accent2);
+      padding: 9px 12px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.5s, color 0.5s, border-color 0.5s;
+    }
+    .compare-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      background: var(--card);
+      transition: background 0.5s, color 0.5s, border-color 0.5s;
+    }
+    .compare-table tr:last-child td { border-bottom: none; }
+    .compare-table tr:nth-child(even) td { background: var(--row-alt); }
+    .compare-table td:first-child { color: var(--muted); font-weight: 600; }
+
+    /* ── Activity log ── */
+    .log-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .log-clear {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.75rem;
+      color: var(--muted);
+      transition: color 0.3s;
+    }
+    .log-clear:hover { color: var(--accent2); }
+    .log-area {
+      background: var(--log-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      height: 165px;
+      overflow-y: auto;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.77rem;
+      line-height: 1.65;
+      color: var(--text);
+      transition: background 0.5s, border-color 0.5s, color 0.5s;
+    }
+    .log-line.error   { color: #e87a7a; }
+    .log-line.success { color: var(--accent2); }
+    .log-time { color: var(--muted); margin-right: 6px; }
+
+    /* ── Footer ── */
+    footer {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 12px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      transition: background 0.5s, border-color 0.5s, color 0.5s;
+    }
+
+    /* ── Panel visibility ── */
+    .animal-panel { display: none; }
+    .animal-panel.active { display: contents; }
+  </style>
+</head>
+<body>
+
+<header>
+  <p class="zoo-label">Zoo Management System</p>
+  <h1 id="header-title">Wildlife Management Portal</h1>
+  <p class="tagline" id="header-tagline">Select an animal to begin managing its profile</p>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" id="tab-tiger"   onclick="switchAnimal('tiger')">
+    <span class="emoji">🐯</span> Tiger
+  </button>
+  <button class="tab-btn" id="tab-dolphin" onclick="switchAnimal('dolphin')">
+    <span class="emoji">🐬</span> Dolphin
+  </button>
+  <button class="tab-btn" id="tab-penguin" onclick="switchAnimal('penguin')">
+    <span class="emoji">🐧</span> Penguin
+  </button>
+</div>
+
+<main>
+
+  <!-- ── TIGER PANEL ── -->
+  <div class="animal-panel active" id="panel-tiger">
+
+    <div class="animal-banner">
+      <div class="animal-icon">🐯</div>
+      <div class="animal-info">
+        <h2>Bengal Tiger</h2>
+        <p class="sci-name">Panthera tigris tigris</p>
+        <span class="status-badge" id="tiger-badge">Unsaved</span>
+      </div>
+      <div class="animal-summary" id="tiger-summary">No data saved yet.</div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-card"><p class="stat-label">Age</p><p class="stat-value" id="tiger-stat-age">—</p></div>
+      <div class="stat-card"><p class="stat-label">Weight</p><p class="stat-value" id="tiger-stat-weight">—</p></div>
+      <div class="stat-card"><p class="stat-label">Speed</p><p class="stat-value" id="tiger-stat-speed">—</p></div>
+    </div>
+
+    <div class="form-card">
+      <h3>Properties</h3>
+      <div class="fields">
+        <div class="field"><label>Age (years)</label><input type="number" id="tiger-age" placeholder="e.g. 5" min="0"></div>
+        <div class="field"><label>Height (cm)</label><input type="number" id="tiger-height" placeholder="e.g. 110" min="0"></div>
+        <div class="field"><label>Weight (kg)</label><input type="number" id="tiger-weight" placeholder="e.g. 180" min="0"></div>
+        <div class="field"><label>Stripes</label><input type="number" id="tiger-stripes" placeholder="e.g. 80" min="0"></div>
+        <div class="field"><label>Speed (km/h)</label><input type="number" id="tiger-speed" placeholder="e.g. 60" min="0"></div>
+        <div class="field"><label>Roar Level (1–10)</label><input type="number" id="tiger-roar" placeholder="e.g. 9" min="0" max="10"></div>
+      </div>
+      <div class="btn-row three">
+        <button class="btn btn-action" onclick="tigerWalk()">Walk</button>
+        <button class="btn btn-action" onclick="tigerEat()">Eat</button>
+        <button class="btn btn-info"   onclick="tigerInfo()">Show Info</button>
+      </div>
+      <div class="btn-row two">
+        <button class="btn btn-save"  onclick="saveTiger()">Save</button>
+        <button class="btn btn-reset" onclick="resetTiger()">Reset</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── DOLPHIN PANEL ── -->
+  <div class="animal-panel" id="panel-dolphin">
+
+    <div class="animal-banner">
+      <div class="animal-icon">🐬</div>
+      <div class="animal-info">
+        <h2>Bottlenose Dolphin</h2>
+        <p class="sci-name">Tursiops truncatus</p>
+        <span class="status-badge" id="dolphin-badge">Unsaved</span>
+      </div>
+      <div class="animal-summary" id="dolphin-summary">No data saved yet.</div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-card"><p class="stat-label">Age</p><p class="stat-value" id="dolphin-stat-age">—</p></div>
+      <div class="stat-card"><p class="stat-label">Weight</p><p class="stat-value" id="dolphin-stat-weight">—</p></div>
+      <div class="stat-card"><p class="stat-label">Speed</p><p class="stat-value" id="dolphin-stat-speed">—</p></div>
+    </div>
+
+    <div class="form-card">
+      <h3>Properties</h3>
+      <div class="fields">
+        <div class="field"><label>Age (years)</label><input type="number" id="dolphin-age" placeholder="e.g. 8" min="0"></div>
+        <div class="field"><label>Height (cm)</label><input type="number" id="dolphin-height" placeholder="e.g. 250" min="0"></div>
+        <div class="field"><label>Weight (kg)</label><input type="number" id="dolphin-weight" placeholder="e.g. 190" min="0"></div>
+        <div class="field"><label>Color</label><input type="text" id="dolphin-color" placeholder="e.g. grey-blue"></div>
+        <div class="field"><label>Swim Speed (knots)</label><input type="number" id="dolphin-speed" placeholder="e.g. 18" min="0"></div>
+      </div>
+      <div class="btn-row three">
+        <button class="btn btn-action" onclick="dolphinSwim()">Swim</button>
+        <button class="btn btn-action" onclick="dolphinEat()">Eat</button>
+        <button class="btn btn-info"   onclick="dolphinInfo()">Show Info</button>
+      </div>
+      <div class="btn-row two">
+        <button class="btn btn-save"  onclick="saveDolphin()">Save</button>
+        <button class="btn btn-reset" onclick="resetDolphin()">Reset</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── PENGUIN PANEL ── -->
+  <div class="animal-panel" id="panel-penguin">
+
+    <div class="animal-banner">
+      <div class="animal-icon">🐧</div>
+      <div class="animal-info">
+        <h2>African Penguin</h2>
+        <p class="sci-name">Spheniscus demersus</p>
+        <span class="status-badge" id="penguin-badge">Unsaved</span>
+      </div>
+      <div class="animal-summary" id="penguin-summary">No data saved yet.</div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-card"><p class="stat-label">Age</p><p class="stat-value" id="penguin-stat-age">—</p></div>
+      <div class="stat-card"><p class="stat-label">Weight</p><p class="stat-value" id="penguin-stat-weight">—</p></div>
+      <div class="stat-card"><p class="stat-label">State</p><p class="stat-value" id="penguin-stat-state">—</p></div>
+    </div>
+
+    <div class="form-card">
+      <h3>Properties</h3>
+      <div class="fields">
+        <div class="field"><label>Age (years)</label><input type="number" id="penguin-age" placeholder="e.g. 3" min="0"></div>
+        <div class="field"><label>Height (cm)</label><input type="number" id="penguin-height" placeholder="e.g. 60" min="0"></div>
+        <div class="field"><label>Weight (kg)</label><input type="number" id="penguin-weight" placeholder="e.g. 4" min="0"></div>
+        <div class="field"><label>Walk Speed (km/h)</label><input type="number" id="penguin-walk" placeholder="e.g. 2.5" min="0" step="0.1"></div>
+        <div class="field"><label>Swim Speed (km/h)</label><input type="number" id="penguin-swim" placeholder="e.g. 20" min="0" step="0.1"></div>
+        <div class="field checkbox-field">
+          <input type="checkbox" id="penguin-swimming">
+          <label for="penguin-swimming">Currently swimming?</label>
+        </div>
+      </div>
+      <div class="btn-row three">
+        <button class="btn btn-action" onclick="penguinMove()">Move</button>
+        <button class="btn btn-action" onclick="penguinEat()">Eat</button>
+        <button class="btn btn-info"   onclick="penguinInfo()">Show Info</button>
+      </div>
+      <div class="btn-row two">
+        <button class="btn btn-save"  onclick="savePenguin()">Save</button>
+        <button class="btn btn-reset" onclick="resetPenguin()">Reset</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── COMPARISON TABLE ── -->
+  <div>
+    <p class="section-label">Animal Comparison</p>
+    <table class="compare-table">
+      <thead>
+      <tr>
+        <th>Property</th>
+        <th>🐯 Tiger</th>
+        <th>🐬 Dolphin</th>
+        <th>🐧 Penguin</th>
+      </tr>
+      </thead>
+      <tbody id="compare-body"></tbody>
+    </table>
+  </div>
+
+  <!-- ── ACTIVITY LOG ── -->
+  <div>
+    <div class="log-header">
+      <p class="section-label" style="margin-bottom:0;">Activity Log</p>
+      <button class="log-clear" onclick="clearLog()">Clear</button>
+    </div>
+    <div class="log-area" id="log-area"></div>
+  </div>
+
+</main>
+
+<footer>Zoo Management System &nbsp;|&nbsp; Web Edition &nbsp;|&nbsp; Java OOP Portfolio Project</footer>
+
+<script>
+  // ── Animal state ──────────────────────────────────────────────────────
+  const state = {
+    tiger:   { age:0, height:0, weight:0, stripes:0, speed:0, roar:0, saved:false },
+    dolphin: { age:0, height:0, weight:0, color:'grey', speed:0, saved:false },
+    penguin: { age:0, height:0, weight:0, walkSpeed:0, swimSpeed:0, isSwimming:false, saved:false },
+  };
+
+  // ── Themes ────────────────────────────────────────────────────────────
+  const themes = {
+    tiger:   { cls: '',              title: 'Safari & Savanna',  tagline: 'Panthera tigris — Apex predator of the grasslands' },
+    dolphin: { cls: 'theme-dolphin', title: 'Ocean & Deep Sea',  tagline: 'Tursiops truncatus — Intelligent marine mammal' },
+    penguin: { cls: 'theme-penguin', title: 'Arctic & Coastal',  tagline: 'Spheniscus demersus — Aquatic flightless bird' },
+  };
+
+  function switchAnimal(animal) {
+    document.body.className = themes[animal].cls;
+    document.getElementById('header-title').textContent   = themes[animal].title;
+    document.getElementById('header-tagline').textContent = themes[animal].tagline;
+    ['tiger','dolphin','penguin'].forEach(a => {
+      document.getElementById('tab-' + a).classList.toggle('active', a === animal);
+      document.getElementById('panel-' + a).classList.toggle('active', a === animal);
+    });
+  }
+
+  // ── Logging ───────────────────────────────────────────────────────────
+  function log(msg, type) {
+    const area = document.getElementById('log-area');
+    const time = new Date().toTimeString().slice(0,8);
+    const line = document.createElement('div');
+    line.className = 'log-line' + (type ? ' ' + type : '');
+    line.innerHTML = '<span class="log-time">[' + time + ']</span>' + msg;
+    area.appendChild(line);
+    area.scrollTop = area.scrollHeight;
+  }
+  function logErr(msg) { log('ERROR: ' + msg, 'error'); }
+  function logOk(msg)  { log(msg, 'success'); }
+  function clearLog()  { document.getElementById('log-area').innerHTML = ''; }
+
+  // ── Input helpers ─────────────────────────────────────────────────────
+  function getInt(id, name) {
+    const v = document.getElementById(id).value.trim();
+    if (v === '') return 0;
+    const n = parseInt(v, 10);
+    if (isNaN(n)) throw new Error(name + ' must be a whole number.');
+    if (n < 0)    throw new Error(name + ' cannot be negative.');
+    return n;
+  }
+  function getFloat(id, name) {
+    const v = document.getElementById(id).value.trim();
+    if (v === '') return 0;
+    const n = parseFloat(v);
+    if (isNaN(n)) throw new Error(name + ' must be a number.');
+    if (n < 0)    throw new Error(name + ' cannot be negative.');
+    return n;
+  }
+  function getStr(id, fallback) {
+    const v = document.getElementById(id).value.trim();
+    return v || fallback;
+  }
+
+  // ── Comparison table ──────────────────────────────────────────────────
+  function refreshCompare() {
+    const t = state.tiger, d = state.dolphin, p = state.penguin;
+    const rows = [
+      ['Age (yrs)',   t.age,    d.age,    p.age],
+      ['Height (cm)', t.height, d.height, p.height],
+      ['Weight (kg)', t.weight, d.weight, p.weight],
+      ['Speed',
+        t.speed + ' km/h',
+        d.speed + ' knots',
+        p.isSwimming ? p.swimSpeed + ' km/h (swim)' : p.walkSpeed + ' km/h (walk)'],
+      ['Special',
+        t.stripes + ' stripes',
+        d.color,
+        p.isSwimming ? 'Swimming' : 'Walking'],
+    ];
+    document.getElementById('compare-body').innerHTML =
+      rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('');
+  }
+
+  // ── Tiger ─────────────────────────────────────────────────────────────
+  function saveTiger() {
+    try {
+      state.tiger.age     = getInt('tiger-age',     'Age');
+      state.tiger.height  = getInt('tiger-height',  'Height');
+      state.tiger.weight  = getInt('tiger-weight',  'Weight');
+      state.tiger.stripes = getInt('tiger-stripes', 'Stripes');
+      state.tiger.speed   = getInt('tiger-speed',   'Speed');
+      state.tiger.roar    = getInt('tiger-roar',    'Roar Level');
+      state.tiger.saved   = true;
+      document.getElementById('tiger-summary').textContent =
+        'Age: ' + state.tiger.age + ' yrs\nWeight: ' + state.tiger.weight + ' kg\nSpeed: ' + state.tiger.speed + ' km/h';
+      document.getElementById('tiger-badge').textContent = 'Active';
+      document.getElementById('tiger-stat-age').textContent    = state.tiger.age    + ' yrs';
+      document.getElementById('tiger-stat-weight').textContent = state.tiger.weight + ' kg';
+      document.getElementById('tiger-stat-speed').textContent  = state.tiger.speed  + ' km/h';
+      refreshCompare();
+      logOk('Tiger properties saved.');
+    } catch(e) { logErr('Tiger save failed: ' + e.message); }
+  }
+  function resetTiger() {
+    state.tiger = { age:0, height:0, weight:0, stripes:0, speed:0, roar:0, saved:false };
+    ['tiger-age','tiger-height','tiger-weight','tiger-stripes','tiger-speed','tiger-roar']
+      .forEach(id => document.getElementById(id).value = '');
+    document.getElementById('tiger-summary').textContent = 'No data saved yet.';
+    document.getElementById('tiger-badge').textContent   = 'Unsaved';
+    document.getElementById('tiger-stat-age').textContent    = '—';
+    document.getElementById('tiger-stat-weight').textContent = '—';
+    document.getElementById('tiger-stat-speed').textContent  = '—';
+    refreshCompare(); log('Tiger reset to defaults.');
+  }
+  function tigerWalk() { log('Tiger: walking at ' + state.tiger.speed + ' km/h across the savanna.'); }
+  function tigerEat()  { log('Tiger: hunting prey... eatingFood() ... eatingCompleted().'); }
+  function tigerInfo() {
+    const t = state.tiger;
+    log('--- Tiger ---');
+    log('  Name    : Bengal Tiger (Panthera tigris tigris)');
+    log('  Age     : ' + t.age + ' yrs  |  Height: ' + t.height + ' cm  |  Weight: ' + t.weight + ' kg');
+    log('  Stripes : ' + t.stripes + '  |  Speed: ' + t.speed + ' km/h  |  Roar: ' + t.roar + '/10');
+    log('-------------');
+  }
+
+  // ── Dolphin ───────────────────────────────────────────────────────────
+  function saveDolphin() {
+    try {
+      state.dolphin.age    = getInt('dolphin-age',    'Age');
+      state.dolphin.height = getInt('dolphin-height', 'Height');
+      state.dolphin.weight = getInt('dolphin-weight', 'Weight');
+      state.dolphin.color  = getStr('dolphin-color',  'grey');
+      state.dolphin.speed  = getInt('dolphin-speed',  'Swim Speed');
+      state.dolphin.saved  = true;
+      document.getElementById('dolphin-summary').textContent =
+        'Age: ' + state.dolphin.age + ' yrs\nColor: ' + state.dolphin.color + '\nSpeed: ' + state.dolphin.speed + ' kts';
+      document.getElementById('dolphin-badge').textContent = 'Active';
+      document.getElementById('dolphin-stat-age').textContent    = state.dolphin.age   + ' yrs';
+      document.getElementById('dolphin-stat-weight').textContent = state.dolphin.weight + ' kg';
+      document.getElementById('dolphin-stat-speed').textContent  = state.dolphin.speed  + ' kts';
+      refreshCompare();
+      logOk('Dolphin properties saved.');
+    } catch(e) { logErr('Dolphin save failed: ' + e.message); }
+  }
+  function resetDolphin() {
+    state.dolphin = { age:0, height:0, weight:0, color:'grey', speed:0, saved:false };
+    ['dolphin-age','dolphin-height','dolphin-weight','dolphin-color','dolphin-speed']
+      .forEach(id => document.getElementById(id).value = '');
+    document.getElementById('dolphin-summary').textContent = 'No data saved yet.';
+    document.getElementById('dolphin-badge').textContent   = 'Unsaved';
+    document.getElementById('dolphin-stat-age').textContent    = '—';
+    document.getElementById('dolphin-stat-weight').textContent = '—';
+    document.getElementById('dolphin-stat-speed').textContent  = '—';
+    refreshCompare(); log('Dolphin reset to defaults.');
+  }
+  function dolphinSwim() { log('Dolphin: swimming() at ' + state.dolphin.speed + ' knots through open ocean.'); }
+  function dolphinEat()  { log('Dolphin: eatingFood() ... eatingCompleted().'); }
+  function dolphinInfo() {
+    const d = state.dolphin;
+    log('--- Dolphin ---');
+    log('  Name   : Bottlenose Dolphin (Tursiops truncatus)');
+    log('  Age    : ' + d.age + ' yrs  |  Height: ' + d.height + ' cm  |  Weight: ' + d.weight + ' kg');
+    log('  Color  : ' + d.color + '  |  Swim Speed: ' + d.speed + ' knots');
+    log('---------------');
+  }
+
+  // ── Penguin ───────────────────────────────────────────────────────────
+  function savePenguin() {
+    try {
+      state.penguin.age        = getInt('penguin-age',    'Age');
+      state.penguin.height     = getInt('penguin-height', 'Height');
+      state.penguin.weight     = getInt('penguin-weight', 'Weight');
+      state.penguin.walkSpeed  = getFloat('penguin-walk', 'Walk Speed');
+      state.penguin.swimSpeed  = getFloat('penguin-swim', 'Swim Speed');
+      state.penguin.isSwimming = document.getElementById('penguin-swimming').checked;
+      state.penguin.saved      = true;
+      const stateStr = state.penguin.isSwimming ? 'Swimming' : 'Walking';
+      document.getElementById('penguin-summary').textContent =
+        'Age: ' + state.penguin.age + ' yrs\nWalk: ' + state.penguin.walkSpeed + ' km/h\n' + stateStr;
+      document.getElementById('penguin-badge').textContent  = stateStr;
+      document.getElementById('penguin-stat-age').textContent    = state.penguin.age    + ' yrs';
+      document.getElementById('penguin-stat-weight').textContent = state.penguin.weight + ' kg';
+      document.getElementById('penguin-stat-state').textContent  = stateStr;
+      refreshCompare();
+      logOk('Penguin properties saved.');
+    } catch(e) { logErr('Penguin save failed: ' + e.message); }
+  }
+  function resetPenguin() {
+    state.penguin = { age:0, height:0, weight:0, walkSpeed:0, swimSpeed:0, isSwimming:false, saved:false };
+    ['penguin-age','penguin-height','penguin-weight','penguin-walk','penguin-swim']
+      .forEach(id => document.getElementById(id).value = '');
+    document.getElementById('penguin-swimming').checked       = false;
+    document.getElementById('penguin-summary').textContent    = 'No data saved yet.';
+    document.getElementById('penguin-badge').textContent      = 'Unsaved';
+    document.getElementById('penguin-stat-age').textContent    = '—';
+    document.getElementById('penguin-stat-weight').textContent = '—';
+    document.getElementById('penguin-stat-state').textContent  = '—';
+    refreshCompare(); log('Penguin reset to defaults.');
+  }
+  function penguinMove() {
+    if (state.penguin.isSwimming)
+      log('Penguin: swimming() at ' + state.penguin.swimSpeed + ' km/h through icy waters.');
+    else
+      log('Penguin: walking() at ' + state.penguin.walkSpeed + ' km/h across the ice.');
+  }
+  function penguinEat()  { log('Penguin: eatingFood() ... eatingCompleted().'); }
+  function penguinInfo() {
+    const p = state.penguin;
+    log('--- Penguin ---');
+    log('  Name       : African Penguin (Spheniscus demersus)');
+    log('  Age        : ' + p.age + ' yrs  |  Height: ' + p.height + ' cm  |  Weight: ' + p.weight + ' kg');
+    log('  Walk Speed : ' + p.walkSpeed + ' km/h  |  Swim Speed: ' + p.swimSpeed + ' km/h');
+    log('  State      : ' + (p.isSwimming ? 'Swimming' : 'Walking'));
+    log('---------------');
+  }
+
+  // ── Init ──────────────────────────────────────────────────────────────
+  refreshCompare();
+  switchAnimal('tiger');
+  log('Welcome to Zoo Management System.');
+  log('Click an animal tab — each one has its own theme.');
+</script>
+</body>
+</html>

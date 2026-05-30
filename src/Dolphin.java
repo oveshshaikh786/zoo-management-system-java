@@ -27,7 +27,11 @@ public class Dolphin extends Animal implements Swim, Serializable {
     @Override
     public String toString() {
         return "Dolphin{" +
-                "colorOfDolphin='" + colorOfDolphin + '\'' +
+                "name=" + getNameOfAnimal() +
+                ", age=" + getAge() +
+                ", height=" + getHeight() +
+                ", weight=" + getWeight() +
+                ", color='" + colorOfDolphin + '\'' +
                 ", swimmingSpeed=" + swimmingSpeed +
                 '}';
     }

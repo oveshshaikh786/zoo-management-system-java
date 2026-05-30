@@ -1,6 +1,6 @@
 import java.io.Serializable;
 
-public class Tiger extends Animal implements Eat, Walk, Serializable {
+public class Tiger extends Animal implements Walk, Serializable {
 
     private int numberOfStripes;
     private int speed;
@@ -37,7 +37,11 @@ public class Tiger extends Animal implements Eat, Walk, Serializable {
     @Override
     public String toString() {
         return "Tiger{" +
-                "numberOfStripes=" + numberOfStripes +
+                "name=" + getNameOfAnimal() +
+                ", age=" + getAge() +
+                ", height=" + getHeight() +
+                ", weight=" + getWeight() +
+                ", numberOfStripes=" + numberOfStripes +
                 ", speed=" + speed +
                 ", soundLevel=" + soundLevelOfRoar +
                 '}';

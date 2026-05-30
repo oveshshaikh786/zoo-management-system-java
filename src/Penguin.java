@@ -46,7 +46,11 @@ public class Penguin extends Animal implements Walk, Swim, Eat, Serializable {
     @Override
     public String toString() {
         return "Penguin{" +
-                "isSwimming=" + isSwimming +
+                "name=" + getNameOfAnimal() +
+                ", age=" + getAge() +
+                ", height=" + getHeight() +
+                ", weight=" + getWeight() +
+                ", isSwimming=" + isSwimming +
                 ", walkSpeed=" + walkSpeed +
                 ", swimSpeed=" + swimSpeed +
                 '}';
@@ -57,7 +61,7 @@ public class Penguin extends Animal implements Walk, Swim, Eat, Serializable {
         if(!isSwimming){
             System.out.println(getNameOfAnimal() + " is walking at speed " + walkSpeed + "km/h.");
         } else {
-            System.out.println(getNameOfAnimal() + "cannot walk while swimming!");
+            System.out.println(getNameOfAnimal() + " cannot walk while swimming!");
         }
     }
 

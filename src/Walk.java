@@ -1,3 +1,3 @@
 public interface Walk {
-    public void walking();
+    void walking();
 }

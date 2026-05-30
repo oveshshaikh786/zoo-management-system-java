@@ -33,6 +33,7 @@ abstract public class Animal implements Eat {
     }
 
     public void setWeight(int weight) {
+        if (weight < 0) throw new IllegalArgumentException("Weight cannot be negative.");
         this.weight = weight;
     }
 
@@ -41,6 +42,7 @@ abstract public class Animal implements Eat {
     }
 
     public void setHeight(int height) {
+        if (height < 0) throw new IllegalArgumentException("Height cannot be negative.");
         this.height = height;
     }
 
@@ -49,6 +51,7 @@ abstract public class Animal implements Eat {
     }
 
     public void setAge(int age) {
+        if (age < 0) throw new IllegalArgumentException("Age cannot be negative.");
         this.age = age;
     }
 

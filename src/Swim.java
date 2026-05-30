@@ -1,4 +1,3 @@
 public interface Swim {
-
-    public void swimming();
+    void swimming();
 }
